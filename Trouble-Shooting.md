@@ -1,29 +1,28 @@
 
 ***
 
-# @PatchMapping JPA
+## @PatchMapping JPA
 
-## 1. 문제상황 
-### update 함수가 작동하지 않는 문제    
-
+### 1. 문제상황 
+**update 함수가 작동하지 않는 문제**    
 해당 update문을 지날 때,  response값으로는 변경된 값이 적용되나 실제도 DB상에 적용되지 않는 상황. member값이 순간동안 바뀌나 변경감지가 제대로 작동하지 않았음을 확인.  
     
-## 2. 시도한 방법
+### 2. 시도한 방법
 a. @Dynamic을 추가하여 변경된 컬럼만 업데이트 쿼리를 날린다. update함수가 실행하지 못하는 이유가 쿼리의 문제라고 여겨 추가하였으나 변함없음 → @DYNAMIC은 단점이 많은 어노테이션으로 되도록 쓰지 않아야 한다. 
 b. @Transactional을 추가하여 영속성을 유지. 다만 그럼에도 update쿼리 작동 안함
 c. memberRepository.save(member) 을 통해 저장 ⇒ update가 작동하지 않는 근본적인 원인을 해결하지 못함
-##  3. 해결한 방법: 
+###  3. 해결한 방법: 
 JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함수가 작동할 수 있다. 즉, request의 헤더에서 파싱한 member정보는 JPA 자체가 시동되지 못한다. 즉, JPA의 변경감지가 작동하지 않아 update함수로 인하여 member값은 일시적으로 변하고 ResponseDto에 적용이 되지만 실질적으로 DB에 적용되지 않는다. 그렇기에 JPA의 변경감지를 상속받은 리포지토리에서 불러온 member값은 update로 변환된 값이 변경감지로 인식되어 DB값도 변경되게 된다. 
         
 
 ***
 
-# 이미지 업로드 중 촬영한 사진 업로드 ( Base64 파일 )
-## 1. 문제상황
-### multipartFile이 아닌 Base64파일을 S3에 업로드하게 된 상황
+## 이미지 업로드 중 촬영한 사진 업로드 ( Base64 파일 )
+### 1. 문제상황
+**multipartFile이 아닌 Base64파일을 S3에 업로드하게 된 상황**
 - 촬영한 사진은 이미지 파일이 아닌 Base64파일로 서버로 넘어오게 된다.
 - @RequestParam으로 가져오려 했으나 Base64길이가 너무 길어 에러가 남
-## 2. 시도한 방법
+### 2. 시도한 방법
 - @RequestBody로 변경하여서 받았지만 저장되지 않음. (MultipartFile로 변환이 필요함)
 - Base64 를 File로 변환하고 File을 MultipartFile로 변환하여 시도 → contentType이 nullException이 뜨는 현상 발생
         
@@ -151,7 +150,7 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                     }
 ```
                 
-## 3. 해결한 방법
+### 3. 해결한 방법
     
 - S3에 Base64를 바로 업로드 하여 서버에 파일 저장 방지
 - S3 업로드 시 contentType을 반드시 설정하여 다운로드가 되지 않도록 수정
@@ -159,37 +158,37 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 
 ***
 
-# History Table 만들기
-## 1. 문제상황
-### 내역을 변경이 가능한 테이블로 사용하지 않고 내역을 따로 저장하는 테이블의 필요성을 느낌
+## History Table 만들기
+### 1. 문제상황
+**내역을 변경이 가능한 테이블로 사용하지 않고 내역을 따로 저장하는 테이블의 필요성을 느낌**
 - 데이터 베이스 관리
 - 관리자 페이지 운영 시, 관리자의 원활한 문의 처리를 위함 ****
-## 2. 시도한 방법
+### 2. 시도한 방법
 - JPA @PrePersist 와 @PreUpdate를 통하여 테이블 자동 생성(내역 테이블을 직접 설정할 수 있다 다만 많은 코드와 설정이 필요)
 - envers를 사용하여 @Audited로 Rev파일 자동 생성. (테이블의 변경에 따라 자동 생성)
-## 3. 해결한 방법
+### 3. 해결한 방법
 
 - envers를 사용한 방법이 코드의 양이 적어지고 또 간편하게 내역을 생성 할 수 있어 선택.
       
 ***
   
-# @RequestBody에서 스트링 값만 받아오는 경우
-## 1. 문제상황 
-### @RequestBody에 있는 값이 제대로 들어가지 않음
+## @RequestBody에서 스트링 값만 받아오는 경우
+### 1. 문제상황 
+**@RequestBody에 있는 값이 제대로 들어가지 않음**
 - postman으로 body에 String값을 그냥 써넣으면 제대로 들어가지만 json으로 받으면 받아지지 않는다. 
 - Body내에 있는 문자열을 모두 받아오는 현상 발생.
-## 2. 시도한 방법: 
+### 2. 시도한 방법: 
 - 문자열만 전송하자 위와같이 이상한 문자열로 변환됨
 - Map{String,String} 을 사용하여 값을 받음
 - 할 수 있는 방법: requestDto를 사용하여 매핑을 해주는 방식
-## 3. 해결한 방법: Map<String,String> 을 사용하여 값을 받음
+### 3. 해결한 방법: Map<String,String> 을 사용하여 값을 받음
     
 ***
 
-# 이미지 리사이징
-## 1. 문제상황 
-### 이미지 리사이징 로직이 작동하지 않음
-##2. 시도한 방법
+## 이미지 리사이징
+### 1. 문제상황 
+**이미지 리사이징 로직이 작동하지 않음
+###2. 시도한 방법
 - 콘솔로 찍어보니 imageIcon에서 getWidth,한 값이 -1로 찍히는 것을 확인
 - 길이와 넓이가 잘 나오지만 비율이 맞춰지지 않는 것을 확인
 - 추가한 코드
@@ -241,7 +240,7 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                         return new ByteArrayInputStream(os.toByteArray());
 ```
                 
-## 3. 해결한 방법
+### 3. 해결한 방법
 - 해결한 코드
 ```java
             publicStringgetImgUrlBase64(Stringbase64) throwsIOException{
