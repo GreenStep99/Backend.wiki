@@ -1,5 +1,5 @@
 
-# AWS
+# AWS의 Load Balancer Service
 CI 과정들은 깃 액션을 이용해 구현 하였다면, CD 즉 서버 배포 자동화 과정과 Https로의 프로토콜 변경의 경우는 온전히 AWS서비스들을 통해 구현하였다.
 이 Https 로 CD 기능을 구현하기 위해 고려했던 아키텍쳐로는 먼저 AWS의 EC2, CodeDeploy와 로드밸런서, ACM 온전히 AWS서비스만을 이용한 Https 서버 자동배포 기능과 AWS의 EC2, CodeDeploy와 NginX, cerbot을 통한 Https 서버 자동 배포를 고려하였다.
 - **AWS에 제공하는 로드밸런서를 사용해 Https를 구현했을 경우**
