@@ -360,3 +360,20 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 - health checker success code의 설정 값을 200에서 404로 변경해 줌
 - health checker 가 정상으로 변경된 것을 확인
 - Code Deploy를 이용한 서버 배포 과정 모두 성공
+
+***
+
+## Code Deploy를 이용한 서버 배포 과정이 매우 느리게 진행되는 문제
+
+### 1. 문제상황 
+**Code Deploy를 이용한 Https 서버 배포 시 최소 6분이상 시간이 소모되는 문제가 발생 **
+
+### 2. 시도한 방법
+- Code Deploy의 view 이벤트를 확인해 보니 AllowTraffic 단계에서 5분 이상의 시간이 지체되는 것을 확인
+- health checker 과정을 수행하는데 많은 시간이 소요되는 것으로 보임
+- health checker 설정을 변경해 보기로 함
+
+### 3. 해결한 방법
+- 타겟 그룹 attribute 시간 설정을 default 값인 300초에서 30초로 변경해 줌
+- AllowTraffic 단계에서 소요되는 시간이 30초대로 단축
+- 서버 배포 속도가 2분 내외로 단축되는 것을 확인
