@@ -26,7 +26,9 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 ### 2. 시도한 방법
 - @RequestBody로 변경하여서 받았지만 저장되지 않음. (MultipartFile로 변환이 필요함)
 - Base64 를 File로 변환하고 File을 MultipartFile로 변환하여 시도 → contentType이 nullException이 뜨는 현상 발생
-        
+
+<details>
+    <summary>시도한 코드</summary>
 ```java
       public class Base64Util {
              public File getImageFromBase64(String base64String, String fileName) {
@@ -69,9 +71,10 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                      return new CommonsMultipartFile(fileItem);
                }
 ```
-                
+</details>      
 - image type에서 “.”을 추가하여 확장자를 만들어줌으로서 contentType 생성 → 버킷으로 저장 완료. 하지만 file이 서버에 저장되는 현상 발생
-      
+<details>
+    <summary>시도한 코드</summary>
 ```java
                 switch (strings[0]) { // check image's extension
                             case "data:image/jpeg;base64":
@@ -85,9 +88,11 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                                 break;
 }
 ```
+</details>
                 
 - 서버에 저장되는 사진을 삭제하는 로직을 추가→ 사진이 삭제 되지 않음
-
+<details>
+    <summary>시도한 코드</summary>
 ```java
         private void removeNewFile(File targetFile) {
             if(targetFile.delete()) {
@@ -97,9 +102,11 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
             }
         }
 ```
+</details>
                 
 - 서버에 사진을 저장하지 않기 위해 S3Uploader에서 바로 Base64파일을 업로드하는 로직 구현  → 버킷에 확장자 명이 안나타나는 문제 발생
-
+<details>
+    <summary>시도한 코드</summary>
 ```java
                 public String getImgUrlBase64(String base64){
                             String[] strings = base64.split(",");
@@ -119,9 +126,11 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                         return amazonS3Client.getUrl(bucket, fileName).toString();
                     }
 ```
+</details>
                 
 - fileName에 extention을 추가함 → 저장된 사진이 바로 다운로드가 되는 현상 발견 (버킷에 업로드 할 때 콘텐트 타입이 저장되지 않으면 형식을 알 수없어 바로 다운로드가 된다는 사실을 발견)
-                
+<details>
+    <summary>시도한 코드</summary>                
 ```java
                         byte[] data = DatatypeConverter.parseBase64Binary(strings[1]);
                         long now = new Date().getTime();
@@ -133,9 +142,10 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                         return amazonS3Client.getUrl(bucket, fileName).toString();
                     }
 ```
-                
+</details>                
 - ObjectMetadata에 콘텐트 타입과 길이 증을 설정. → 버킷에 정상 저장.
-
+<details>
+    <summary>시도한 코드</summary>
 ```java
                         byte[] data = DatatypeConverter.parseBase64Binary(strings[1]);
                         long now = new Date().getTime();
@@ -150,7 +160,8 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                         return amazonS3Client.getUrl(bucket, fileName).toString();
                     }
 ```
-                
+</details>    
+            
 ### 3. 해결한 방법
     
 - S3에 Base64를 바로 업로드 하여 서버에 파일 저장 방지
@@ -181,7 +192,8 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 - 콘솔로 찍어보니 imageIcon에서 getWidth, getHeight 값이 -1로 찍히는 것을 확인
 - 길이와 넓이가 잘 나오지만 비율이 맞춰지지 않는 것을 확인
 
-- 추가한 코드
+- <details>
+    <summary>시도한 코드</summary>
 ```java
                 publicImageSizeDtodefineSize(intheight, intwidth) {
                     if (height>width) {
@@ -196,26 +208,34 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                     return (new ImageSizeDto(320, resizedWidth));
                 }
 ```
+</details>
 - BufferedImage로 변환시 null이 뜨는 오류
-- 시도한 코드
+
+<details>
+    <summary>시도한 코드</summary>
 ```java
                            Image resizedImage = image.getScaledInstance(sizeDto.getWidth(), sizeDto.getHeight(), Image.SCALE_SMOOTH);
                            ImageInputStream resizedImageInputStream = ImageIO.createImageInputStream(resizedImage);
 ```
-                
+</details>           
 - SdkClientException:Data read has a different length than the expected
-- 시도한 코드
+<details>
+    <summary>시도한 코드</summary>
 ```java
                 IOUtils.toByteArray(resizedImg).length
 ```
+</details>
                 
-- 시도한 코드
+<details>
+    <summary>시도한 코드</summary>
 ```java
                 resizedImg.readAllBytes().length
 ```
+</details>
                 
 - 리사이징 된 이미지 data 0 bite
-- 시도한 코드
+<details>
+    <summary>시도한 코드</summary>
 ```java
                 log.info("이미지 : "+ width + "   " + height);
                         BufferedImage outputImage = new BufferedImage(sizeDto.getWidth(), sizeDto.getHeight(), inputImage.getType());
@@ -229,9 +249,10 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                         log.info("이미지 DONE");
                         return new ByteArrayInputStream(os.toByteArray());
 ```
-                
+</details>                
 ### 3. 해결한 방법
-- 해결한 코드
+<details>
+    <summary>해결한 코드</summary>
 ```java
             publicStringgetImgUrlBase64(Stringbase64) throwsIOException{
             String[] strings =base64.split(",");
@@ -297,7 +318,7 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                     return (new ImageSizeDto(320, resizedWidth));
             }
 ```
-
+</details>
 ***
 
 ## 깃 액션을 이용한 빌드 실패
