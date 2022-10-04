@@ -325,3 +325,19 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 
 - Settings>Secret>[Actions](https://github.com/GreenStep99/Backend/settings/secrets/actions) 이동 후 NEW REPOSITORY CREATE 를 클릭하여 PROPERTIES 파일을 생성.
 - 파일안에 값은 이그노어 처리했던 application.properties 파일안의 값을 그대로 넣어줌.
+
+***
+
+## ACM 인증서 발급이 계속해서 지연되는 문제
+
+### 1. 문제상황 
+**Https 배포를 위한 과정 중 하나인 ACM 인증서 발급이 계속해서 지연됨**
+
+### 2. 시도한 방법
+- 기존에 시도한 CNAME 레코드를 이용한 ACM 발급 방법 대신 이메일 인증을 통한 ACM 발급을 시도함 -> 발급되지 않음
+- CNAME 레코드를 통해 연결된 호스팅 영역의 NS 레코드 값과 구매한 도메인의 NS 레코드 값이 일치 하지 않는 것을 발견
+
+### 3. 해결한 방법
+- 호스팅 영역의 NS 레코드 값으로 구매한 도메인의 NS 레코드 값을 변경해줌.
+- 다시 ACM 인증서 발급 재시도
+- 1분만에 ACM 인증서가 재발급 된 것을 확인함
