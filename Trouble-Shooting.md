@@ -377,3 +377,26 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 - 타겟 그룹 attribute 시간 설정을 default 값인 300초에서 30초로 변경해 줌
 - AllowTraffic 단계에서 소요되는 시간이 30초대로 단축
 - 서버 배포 속도가 2분 내외로 단축되는 것을 확인
+
+***
+
+## N+1 문제
+
+### 1. 문제상황 
+**연관관계 설정된 테이블 조회 시 다수의 쿼리가 반복회서 도는 N+1 문제가 발생**
+
+### 2. 시도한 방법
+- submitmission repository를 불러올 시 연관관계 설정된 member 클래스의 칼럼을 불러오지 않는 한 submitmission 클래스 안 member 칼럼의 FetchType을 Lazy 로 설정 시 eager 보다 N+1 문제로 인해 도는 쿼리를 충분히 줄일 수 있음
+- 문제는 구현한 서비스 로직 중에는 submitmission repository의 member 클래스의 칼럼 역시 같이 불러오는 로직이 존재함
+- n+1 문제를 완전히는 아니어도 억제하기 위해 Batch Size 방식과 Fetch Join 방식이 존재한다고 함
+- 현재 발생하는 repository 조회 문제는 1:n이 아닌 N:1 관계이기에 Fetch Join 방식이 적합하다 생각함 
+
+### 3. 해결한 방법
+- Fetch Join 방식을 이용해 N+1 문제로 발생하는 쿼리를 억제 하기로 함
+- Fetch Join 을 사용하기 위해 SubmitMission Repository 파일의 jpa로 구현한 코드를 jpql 형식으로 변경
+ 
+-해결한 코드
+```java
+   @Query("select s from SubmitMission s join fetch s.member order by s.createdAt asc")
+    List<SubmitMission> findAllByOrderByCreatedAtAscFetchJoin();
+```
