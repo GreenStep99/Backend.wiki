@@ -366,7 +366,7 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 ## Code Deploy를 이용한 서버 배포 과정이 매우 느리게 진행되는 문제
 
 ### 1. 문제상황 
-**Code Deploy를 이용한 Https 서버 배포 시 최소 6분이상 시간이 소모되는 문제가 발생 **
+**Code Deploy를 이용한 Https 서버 배포 시 최소 6분이상 시간이 소모되는 문제가 발생**
 
 ### 2. 시도한 방법
 - Code Deploy의 view 이벤트를 확인해 보니 AllowTraffic 단계에서 5분 이상의 시간이 지체되는 것을 확인
