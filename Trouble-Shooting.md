@@ -323,4 +323,4 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
         shell: bash
 ```
 
-[Settings](https://github.com/GreenStep99/Backend/settings)
+[Settings](https://github.com/GreenStep99/Backend/settings)>Secret>[Actions](https://github.com/GreenStep99/Backend/settings/secrets/actions)
