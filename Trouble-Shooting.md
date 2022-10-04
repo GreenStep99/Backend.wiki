@@ -383,7 +383,7 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 ## N+1 문제
 
 ### 1. 문제상황 
-**연관관계 설정된 테이블 조회 시 다수의 쿼리가 반복회서 도는 N+1 문제가 발생**
+**연관관계 설정된 테이블 조회 시 다수의 쿼리가 반복해서 도는 N+1 문제가 발생**
 
 ### 2. 시도한 방법
 - submitmission repository를 불러올 시 연관관계 설정된 member 클래스의 칼럼을 불러오지 않는 한 submitmission 클래스 안 member 칼럼의 FetchType을 Lazy 로 설정 시 eager 보다 N+1 문제로 인해 도는 쿼리를 충분히 줄일 수 있음
