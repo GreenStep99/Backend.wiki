@@ -395,7 +395,7 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 - Fetch Join 방식을 이용해 N+1 문제로 발생하는 쿼리를 억제 하기로 함
 - Fetch Join 을 사용하기 위해 SubmitMission Repository 파일의 jpa로 구현한 코드를 jpql 형식으로 변경
  
--해결한 코드
+- 해결한 코드
 ```java
    @Query("select s from SubmitMission s join fetch s.member order by s.createdAt asc")
     List<SubmitMission> findAllByOrderByCreatedAtAscFetchJoin();
