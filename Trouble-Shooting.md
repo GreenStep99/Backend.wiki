@@ -297,3 +297,132 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
                     return (new ImageSizeDto(320, resizedWidth));
             }
 ```
+
+***
+
+## 서버 자동 배포
+
+### 1. 문제상황 
+**이미지 리사이징 로직이 작동하지 않음**
+
+### 2. 시도한 방법
+- 콘솔로 찍어보니 imageIcon에서 getWidth, getHeight 값이 -1로 찍히는 것을 확인
+- 길이와 넓이가 잘 나오지만 비율이 맞춰지지 않는 것을 확인
+
+- 추가한 코드
+```java
+                publicImageSizeDtodefineSize(intheight, intwidth) {
+                    if (height>width) {
+                        double ratio = (double)width/ 320;
+                        int resizedHeight = (int) (height/ ratio);
+                        log.info(height+"     "+width);
+                        return (new ImageSizeDto(resizedHeight, 320));
+                    }
+                    int ratio =height/ 320;
+                    int resizedWidth =width/ ratio;
+                    log.info(height+"     "+width);
+                    return (new ImageSizeDto(320, resizedWidth));
+                }
+```
+- BufferedImage로 변환시 null이 뜨는 오류
+- 시도한 코드
+```java
+                           Image resizedImage = image.getScaledInstance(sizeDto.getWidth(), sizeDto.getHeight(), Image.SCALE_SMOOTH);
+                           ImageInputStream resizedImageInputStream = ImageIO.createImageInputStream(resizedImage);
+```
+                
+- SdkClientException:Data read has a different length than the expected
+- 시도한 코드
+```java
+                IOUtils.toByteArray(resizedImg).length
+```
+                
+- 시도한 코드
+```java
+                resizedImg.readAllBytes().length
+```
+                
+- 리사이징 된 이미지 data 0 bite
+- 시도한 코드
+```java
+                log.info("이미지 : "+ width + "   " + height);
+                        BufferedImage outputImage = new BufferedImage(sizeDto.getWidth(), sizeDto.getHeight(), inputImage.getType());
+                        log.info("이미지 : " + sizeDto.getHeight() + "   " + sizeDto.getWidth());
+                        Graphics graphics2D = outputImage.getGraphics();
+                        graphics2D.drawImage(resizedImage, 0, 0, null); // 그리기
+                        graphics2D.dispose(); // 자원해제
+                
+                        ByteArrayOutputStream os = new ByteArrayOutputStream();
+                        ImageIO.write(outputImage, "png", os);
+                        log.info("이미지 DONE");
+                        return new ByteArrayInputStream(os.toByteArray());
+```
+                
+### 3. 해결한 방법
+- 해결한 코드
+```java
+            publicStringgetImgUrlBase64(Stringbase64) throwsIOException{
+            String[] strings =base64.split(",");
+            Stringextension = switch (strings[0]) {// check image's extension
+            case "data:image/jpeg;base64" -> ".jpeg";
+                        case "data:image/png;base64" -> ".png";
+                        case "data:image/webp;base64" -> ".webp";
+                        default -> ".jpg";
+                    };
+                    byte[] data =DatatypeConverter.parseBase64Binary(strings[1]);
+            
+                    InputStream imgStream = new ByteArrayInputStream(data);
+                    InputStream resizedImg = checkImage(imgStream);
+            
+            ObjectMetadatametadata = new ObjectMetadata();
+                    metadata.setContentLength(resizedImg.available());
+                    metadata.setContentType("image/" + extension.substring(1));
+                    metadata.setCacheControl("public, max-age=31536000");
+            
+                    long now = new Date().getTime();
+                    StringfileName = now + "_" +UUID.randomUUID() + extension;
+                    amazonS3Client.putObject(new PutObjectRequest(bucket, fileName, resizedImg, metadata)
+                            .withCannedAcl(CannedAccessControlList.PublicRead));
+                    return amazonS3Client.getUrl(bucket, fileName).toString();
+                }
+            
+                public InputStream checkImage(InputStreamimgStream) throwsIOException{
+            BufferedImageinputImage =ImageIO.read(imgStream);
+                    int imageHeight = inputImage.getHeight(null);
+                    int imageWidth = inputImage.getWidth(null);
+                    if (imageHeight > 320 && imageWidth > 320) return resize(inputImage, imageWidth, imageHeight);
+                    else {
+            ByteArrayOutputStreamoutStream = new ByteArrayOutputStream();
+            ImageIO.write(inputImage,"png",outStream);
+                        return new ByteArrayInputStream(outStream.toByteArray());
+                    }
+                }
+            /*리사이즈 실행 메소드 */
+            public InputStream resize(BufferedImageinputImage, intwidth, intheight) throwsIOException{
+            
+            ImageSizeDtosizeDto = defineSize(height,width);
+                    Image resizedImage =inputImage.getScaledInstance(sizeDto.getWidth(),sizeDto.getHeight(),Image.SCALE_SMOOTH);
+            
+            BufferedImageoutputImage = new BufferedImage(sizeDto.getWidth(), sizeDto.getHeight(),inputImage.getType());
+            
+                    Graphics graphics2D = outputImage.getGraphics();
+                    graphics2D.drawImage(resizedImage, 0, 0, null);//그리기
+            graphics2D.dispose();//자원해제
+            
+            ByteArrayOutputStreamos = new ByteArrayOutputStream();
+            ImageIO.write(outputImage, "png", os);
+                    return new ByteArrayInputStream(os.toByteArray());
+                }
+            
+            publicImageSizeDtodefineSize(intheight, intwidth) {
+                    if (height>width) {
+                        double ratio = (double)width/ 320;
+                        int resizedHeight = (int) (height/ ratio);
+                        return (new ImageSizeDto(resizedHeight, 320));
+                    }
+                    int ratio =height/ 320;
+                    int resizedWidth =width/ ratio;
+                    return (new ImageSizeDto(320, resizedWidth));
+            }
+```
+
