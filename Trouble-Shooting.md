@@ -323,5 +323,5 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
         shell: bash
 ```
 
-Settings>Secret>[Actions](https://github.com/GreenStep99/Backend/settings/secrets/actions) 이동 후 NEW REPOSITORY CREATE 를 클릭하여 PROPERTIES 파일을 생성.
-파일안에 값은 이그노어 처리했던 application.properties 파일안의 값을 그대로 넣어줌.
+- Settings>Secret>[Actions](https://github.com/GreenStep99/Backend/settings/secrets/actions) 이동 후 NEW REPOSITORY CREATE 를 클릭하여 PROPERTIES 파일을 생성.
+- 파일안에 값은 이그노어 처리했던 application.properties 파일안의 값을 그대로 넣어줌.
