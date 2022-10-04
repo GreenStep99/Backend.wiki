@@ -176,19 +176,6 @@ JPARepository를 상속받은 Repository에서 정보를 불러와야 JPA의 함
 
 
 ***
-  
-## @RequestBody에서 스트링 값만 받아오는 경우
-### 1. 문제상황 
-**@RequestBody에 있는 값이 제대로 들어가지 않음**
-- postman으로 body에 String값을 그냥 써넣으면 제대로 들어가지만 json으로 받으면 받아지지 않는다. 
-- Body내에 있는 문자열을 모두 받아오는 현상 발생.
-### 2. 시도한 방법: 
-- 문자열만 전송하자 위와같이 이상한 문자열로 변환됨
-- Map{String,String} 을 사용하여 값을 받음
-- 할 수 있는 방법: requestDto를 사용하여 매핑을 해주는 방식
-### 3. 해결한 방법: Map<String,String> 을 사용하여 값을 받음
-    
-***
 
 ## 이미지 리사이징
 
